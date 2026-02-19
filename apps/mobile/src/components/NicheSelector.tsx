@@ -1,5 +1,6 @@
 import React from 'react';
 import { FlatList, TouchableOpacity, Text, View, StyleSheet } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 interface Niche {
     id: string;
@@ -24,6 +25,11 @@ const getNicheIcon = (name: string) => {
 };
 
 export default function NicheSelector({ niches, selectedNicheId, onSelectNiche }: NicheSelectorProps) {
+    const handlePress = (id: string) => {
+        Haptics.selectionAsync();
+        onSelectNiche(id);
+    };
+
     return (
         <View style={styles.container}>
             <FlatList
@@ -36,7 +42,7 @@ export default function NicheSelector({ niches, selectedNicheId, onSelectNiche }
                     const isSelected = selectedNicheId === item.id;
                     return (
                         <TouchableOpacity
-                            onPress={() => onSelectNiche(item.id)}
+                            onPress={() => handlePress(item.id)}
                             style={[
                                 styles.pill,
                                 isSelected && styles.pillActive,

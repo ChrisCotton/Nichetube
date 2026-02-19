@@ -13,6 +13,9 @@ import {
     formatDuration,
     formatRelativeTime,
 } from '../utils/constants';
+import { Ionicons } from '@expo/vector-icons';
+import { useLibraryStore } from '../store/libraryStore';
+import * as Haptics from 'expo-haptics';
 
 export interface VideoCardData {
     id: string;
@@ -35,6 +38,20 @@ export default function VideoCard({ video, onPress }: VideoCardProps) {
     const platform = PLATFORM_CONFIG[video.platform];
     const duration = formatDuration(video.duration);
     const timeAgo = formatRelativeTime(video.publishedAt);
+
+    // Store integration
+    const isSaved = useLibraryStore((state) => state.isSaved(video.id));
+    const saveVideo = useLibraryStore((state) => state.saveVideo);
+    const removeVideo = useLibraryStore((state) => state.removeVideo);
+
+    const handleToggleSave = () => {
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        if (isSaved) {
+            removeVideo(video.id);
+        } else {
+            saveVideo(video);
+        }
+    };
 
     return (
         <TouchableOpacity
@@ -69,6 +86,19 @@ export default function VideoCard({ video, onPress }: VideoCardProps) {
                         <Text style={styles.adFreeText}>AD-FREE</Text>
                     </View>
                 )}
+
+                {/* Benchmark/Save Button */}
+                <TouchableOpacity
+                    style={styles.saveButton}
+                    onPress={handleToggleSave}
+                    activeOpacity={0.7}
+                >
+                    <Ionicons
+                        name={isSaved ? "bookmark" : "bookmark-outline"}
+                        size={20}
+                        color="#fff"
+                    />
+                </TouchableOpacity>
             </View>
 
             {/* Info */}
@@ -160,6 +190,17 @@ const styles = StyleSheet.create({
         fontSize: 9,
         fontWeight: '800',
         letterSpacing: 1,
+    },
+    saveButton: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        borderRadius: 20,
+        width: 36,
+        height: 36,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     info: {
         padding: 12,

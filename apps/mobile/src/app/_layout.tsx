@@ -1,3 +1,4 @@
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Stack } from 'expo-router/stack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { httpBatchLink } from '@trpc/client';
@@ -22,21 +23,23 @@ export default function RootLayout() {
     );
 
     return (
-        <trpc.Provider client={trpcClient} queryClient={queryClient}>
-            <QueryClientProvider client={queryClient}>
-                <View style={{ flex: 1, backgroundColor: '#0f0f13' }}>
-                    <StatusBar style="light" />
-                    <Stack
-                        screenOptions={{
-                            headerShown: false,
-                            contentStyle: { backgroundColor: '#0f0f13' },
-                        }}
-                    >
-                        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                        <Stack.Screen name="video/[id]" options={{ presentation: 'modal' }} />
-                    </Stack>
-                </View>
-            </QueryClientProvider>
-        </trpc.Provider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <trpc.Provider client={trpcClient} queryClient={queryClient}>
+                <QueryClientProvider client={queryClient}>
+                    <View style={{ flex: 1, backgroundColor: '#0f0f13' }}>
+                        <StatusBar style="light" />
+                        <Stack
+                            screenOptions={{
+                                headerShown: false,
+                                contentStyle: { backgroundColor: '#0f0f13' },
+                            }}
+                        >
+                            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+                            <Stack.Screen name="video/[id]" options={{ presentation: 'modal' }} />
+                        </Stack>
+                    </View>
+                </QueryClientProvider>
+            </trpc.Provider>
+        </GestureHandlerRootView>
     );
 }
