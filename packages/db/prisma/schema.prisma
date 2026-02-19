@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ───────────────────────────────────────────────
+
+enum Platform {
+  YOUTUBE
+  ODYSEE
+  BITCHUTE
+  RUMBLE
+  VIMEO
+  DAILYMOTION
+}
+
+// ─── Models ──────────────────────────────────────────────
+
+model Niche {
+  id        String   @id @default(cuid())
+  name      String   @unique // e.g., "Construction"
+  keywords  String[] // Used for relevance filtering
+  channels  Channel[]
+  videos    Video[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Channel {
+  id                String   @id @default(cuid())
+  name              String
+  platformChannelId String   // Channel ID on the origin platform
+  platform          Platform
+  avatarUrl         String?
+  nicheId           String
+  niche             Niche    @relation(fields: [nicheId], references: [id], onDelete: Cascade)
+  videos            Video[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([platform, platformChannelId])
+  @@index([nicheId])
+}
+
+model Video {
+  id             String   @id @default(cuid())
+  externalId     String   // The ID from the original platform
+  platform       Platform
+  title          String
+  description    String?  @db.Text
+  thumbnailUrl   String?
+  videoUrl       String   // Direct link or embed link
+  cleanStreamUrl String?  // Extracted direct .mp4/.m3u8 for ad-free playback
+  duration       Int?     // In seconds
+  viewCount      Int?
+  publishedAt    DateTime
+  relevanceScore Float    @default(0) // 0.0–1.0 niche relevance
+
+  // Relations
+  nicheId   String
+  niche     Niche    @relation(fields: [nicheId], references: [id], onDelete: Cascade)
+  channelId String?
+  channel   Channel? @relation(fields: [channelId], references: [id], onDelete: SetNull)
+
+  // Catch-all for platform-specific fields
+  rawMetadata Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([platform, externalId])
+  @@index([nicheId])
+  @@index([publishedAt])
+  @@index([relevanceScore])
+}

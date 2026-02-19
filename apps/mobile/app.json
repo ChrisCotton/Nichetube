@@ -1,0 +1,24 @@
+{
+    "expo": {
+        "name": "NicheStream",
+        "slug": "nichestream",
+        "version": "1.0.0",
+        "orientation": "portrait",
+        "icon": null,
+        "scheme": "nichestream",
+        "userInterfaceStyle": "dark",
+        "ios": {
+            "supportsTablet": true,
+            "bundleIdentifier": "com.nichestream.app"
+        },
+        "android": {
+            "adaptiveIcon": {
+                "backgroundColor": "#0f0f13"
+            },
+            "package": "com.nichestream.app"
+        },
+        "plugins": [
+            "expo-router"
+        ]
+    }
+}
