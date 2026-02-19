@@ -1,0 +1,59 @@
+import React, { useEffect } from 'react';
+import { View, StyleSheet, ViewStyle, DimensionValue } from 'react-native';
+import Animated, {
+    useSharedValue,
+    useAnimatedStyle,
+    withRepeat,
+    withTiming,
+    withSequence,
+} from 'react-native-reanimated';
+
+interface SkeletonProps {
+    width?: DimensionValue;
+    height?: DimensionValue;
+    borderRadius?: number;
+    style?: ViewStyle;
+}
+
+export default function Skeleton({
+    width = '100%',
+    height = 20,
+    borderRadius = 4,
+    style,
+}: SkeletonProps) {
+    const opacity = useSharedValue(0.3);
+
+    useEffect(() => {
+        opacity.value = withRepeat(
+            withSequence(
+                withTiming(0.7, { duration: 1000 }),
+                withTiming(0.3, { duration: 1000 })
+            ),
+            -1,
+            true
+        );
+    }, []);
+
+    const rStyle = useAnimatedStyle(() => {
+        return {
+            opacity: opacity.value,
+        };
+    });
+
+    return (
+        <Animated.View
+            style={[
+                styles.skeleton,
+                { width, height, borderRadius },
+                style,
+                rStyle,
+            ]}
+        />
+    );
+}
+
+const styles = StyleSheet.create({
+    skeleton: {
+        backgroundColor: '#2a2a35',
+    },
+});

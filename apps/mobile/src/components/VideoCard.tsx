@@ -6,7 +6,8 @@
  */
 
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Image } from 'expo-image';
 import {
     PLATFORM_CONFIG,
     type PlatformKey,
@@ -63,9 +64,10 @@ export default function VideoCard({ video, onPress }: VideoCardProps) {
             <View style={styles.thumbnailContainer}>
                 {video.thumbnailUrl ? (
                     <Image
-                        source={{ uri: video.thumbnailUrl }}
+                        source={video.thumbnailUrl}
                         style={styles.thumbnail}
-                        resizeMode="cover"
+                        contentFit="cover"
+                        transition={500}
                     />
                 ) : (
                     <View style={[styles.thumbnail, styles.placeholderThumb]}>

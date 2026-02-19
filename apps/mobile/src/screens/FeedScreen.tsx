@@ -19,6 +19,7 @@ import {
     TextInput,
 } from 'react-native';
 import VideoCard, { type VideoCardData } from '../components/VideoCard';
+import VideoCardSkeleton from '../components/VideoCardSkeleton';
 import NicheSelector from '../components/NicheSelector';
 import { PLATFORM_CONFIG, type PlatformKey } from '../utils/constants';
 import { trpc } from '../utils/trpc';
@@ -192,42 +193,43 @@ export default function FeedScreen({ onVideoPress }: FeedScreenProps) {
             />
 
             {/* Video feed */}
-            <FlatList
-                data={videos as VideoCardData[]}
-                keyExtractor={(item) => item.id}
-                renderItem={({ item }) => (
-                    <VideoCard video={item} onPress={handleVideoPress} />
-                )}
-                contentContainerStyle={styles.feedContainer}
-                showsVerticalScrollIndicator={false}
-                refreshControl={
-                    <RefreshControl
-                        refreshing={feedQuery.isRefetching}
-                        onRefresh={handleRefresh}
-                        tintColor="#22c55e"
-                        colors={['#22c55e']}
-                    />
-                }
-                onEndReached={() => {
-                    if (feedQuery.hasNextPage && !isFetchingNextPage) {
-                        feedQuery.fetchNextPage();
+            {isLoading ? (
+                <View style={styles.feedContainer}>
+                    {[1, 2, 3, 4].map((i) => (
+                        <VideoCardSkeleton key={i} />
+                    ))}
+                </View>
+            ) : (
+                <FlatList
+                    data={videos as VideoCardData[]}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <VideoCard video={item} onPress={handleVideoPress} />
+                    )}
+                    contentContainerStyle={styles.feedContainer}
+                    showsVerticalScrollIndicator={false}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={feedQuery.isRefetching}
+                            onRefresh={handleRefresh}
+                            tintColor="#22c55e"
+                            colors={['#22c55e']}
+                        />
                     }
-                }}
-                onEndReachedThreshold={0.5}
-                ListFooterComponent={() => (
-                    isFetchingNextPage ? (
-                        <View style={{ paddingVertical: 20 }}>
-                            <ActivityIndicator color="#22c55e" />
-                        </View>
-                    ) : null
-                )}
-                ListEmptyComponent={
-                    isLoading ? (
-                        <View style={styles.emptyState}>
-                            <ActivityIndicator size="large" color="#22c55e" />
-                            <Text style={[styles.emptyText, { marginTop: 12 }]}>Syncing indexed content...</Text>
-                        </View>
-                    ) : (
+                    onEndReached={() => {
+                        if (feedQuery.hasNextPage && !isFetchingNextPage) {
+                            feedQuery.fetchNextPage();
+                        }
+                    }}
+                    onEndReachedThreshold={0.5}
+                    ListFooterComponent={() => (
+                        isFetchingNextPage ? (
+                            <View style={{ paddingVertical: 20 }}>
+                                <ActivityIndicator color="#22c55e" />
+                            </View>
+                        ) : null
+                    )}
+                    ListEmptyComponent={
                         <View style={styles.emptyState}>
                             <Text style={styles.emptyIcon}>📭</Text>
                             <Text style={styles.emptyText}>No videos found</Text>
@@ -235,9 +237,9 @@ export default function FeedScreen({ onVideoPress }: FeedScreenProps) {
                                 Try adjusting your filters or search query
                             </Text>
                         </View>
-                    )
-                }
-            />
+                    }
+                />
+            )}
         </SafeAreaView>
     );
 }
