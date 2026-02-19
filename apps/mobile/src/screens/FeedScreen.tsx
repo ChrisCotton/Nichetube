@@ -19,70 +19,14 @@ import {
     TextInput,
 } from 'react-native';
 import VideoCard, { type VideoCardData } from '../components/VideoCard';
+import NicheSelector from '../components/NicheSelector';
 import { PLATFORM_CONFIG, type PlatformKey } from '../utils/constants';
 import { trpc } from '../utils/trpc';
+import { MOCK_VIDEOS } from '../utils/mockData';
 
 // ── Mock data for standalone development ─────────────────
 // Replace with tRPC calls when the backend is connected:
 //   const { data, fetchNextPage, hasNextPage, isLoading } = trpc.niche.getFeed.useInfiniteQuery(...)
-
-const MOCK_VIDEOS: VideoCardData[] = [
-    {
-        id: '1',
-        title: 'How to Frame a House from Start to Finish',
-        thumbnailUrl: 'https://img.youtube.com/vi/dQw4w9WgXcQ/maxresdefault.jpg',
-        videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-        cleanStreamUrl: null,
-        platform: 'YOUTUBE',
-        duration: 1820,
-        publishedAt: '2025-11-15T00:00:00Z',
-        channel: { name: 'Essential Craftsman', avatarUrl: null },
-    },
-    {
-        id: '2',
-        title: 'Commercial Concrete Pour — Time Lapse',
-        thumbnailUrl: null,
-        videoUrl: 'https://vimeo.com/123456789',
-        cleanStreamUrl: null,
-        platform: 'VIMEO',
-        duration: 420,
-        publishedAt: '2025-12-01T00:00:00Z',
-        channel: { name: 'BuildCraft Films', avatarUrl: null },
-    },
-    {
-        id: '3',
-        title: 'MASSIVE Excavator Moving Earth — Heavy Equipment',
-        thumbnailUrl: null,
-        videoUrl: 'https://rumble.com/v-demo.html',
-        cleanStreamUrl: 'https://sp.rmbl.ws/demo.mp4',
-        platform: 'RUMBLE',
-        duration: 900,
-        publishedAt: '2025-10-20T00:00:00Z',
-        channel: { name: 'Heavy Iron Channel', avatarUrl: null },
-    },
-    {
-        id: '4',
-        title: 'Off-Grid Cabin Build — Episode 1: Foundation',
-        thumbnailUrl: null,
-        videoUrl: 'https://odysee.com/@builder:a/cabin-ep1',
-        cleanStreamUrl: null,
-        platform: 'ODYSEE',
-        duration: 2400,
-        publishedAt: '2025-09-10T00:00:00Z',
-        channel: { name: 'Wild Builds', avatarUrl: null },
-    },
-    {
-        id: '5',
-        title: 'Crane Operations — Safety and Best Practices',
-        thumbnailUrl: null,
-        videoUrl: 'https://www.dailymotion.com/video/x-demo',
-        cleanStreamUrl: null,
-        platform: 'DAILYMOTION',
-        duration: 1100,
-        publishedAt: '2026-01-05T00:00:00Z',
-        channel: { name: 'SafetyFirst Media', avatarUrl: null },
-    },
-];
 
 const PLATFORM_FILTERS: Array<{ key: PlatformKey | 'ALL'; label: string }> = [
     { key: 'ALL', label: '🔥 All' },
@@ -158,18 +102,6 @@ export default function FeedScreen({ onVideoPress }: FeedScreenProps) {
     const isLoading = feedQuery.isLoading || nichesQuery.isLoading;
     const isFetchingNextPage = feedQuery.isFetchingNextPage;
 
-    // Helper for niche icons (mock icons for UX)
-    const getNicheIcon = (name: string) => {
-        if (name === 'Construction') return '🏗';
-        if (name === 'Roofing') return '🏠';
-        if (name === 'Large Format Printing') return '🖼';
-        if (name === 'Breakdancing') return '💃';
-        if (name === 'Skateboarding') return '🛹';
-        if (name === 'Digital Music Production') return '🎹';
-        if (name === 'Synagogue of Satan') return '📖';
-        return '📺';
-    };
-
     return (
         <SafeAreaView style={styles.container}>
             <StatusBar barStyle="light-content" backgroundColor="#0f0f13" />
@@ -177,38 +109,7 @@ export default function FeedScreen({ onVideoPress }: FeedScreenProps) {
             {/* Header */}
             <View style={styles.header}>
                 <View style={styles.headerTop}>
-                    <View>
-                        <Text style={styles.brandName}>NicheStream</Text>
-
-                        {/* Niche Selector "Dropdown" (Horizontal Scroll for now, can be modalized) */}
-                        <FlatList
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            data={niches}
-                            keyExtractor={(item) => item.id}
-                            style={{ marginTop: 8 }}
-                            renderItem={({ item }) => (
-                                <TouchableOpacity
-                                    onPress={() => setSelectedNicheId(item.id)}
-                                    style={{
-                                        marginRight: 10,
-                                        opacity: selectedNicheId === item.id ? 1 : 0.5,
-                                        borderBottomWidth: selectedNicheId === item.id ? 2 : 0,
-                                        borderBottomColor: '#22c55e',
-                                        paddingBottom: 2
-                                    }}
-                                >
-                                    <Text style={{
-                                        color: selectedNicheId === item.id ? '#22c55e' : '#888',
-                                        fontSize: 14,
-                                        fontWeight: '600'
-                                    }}>
-                                        {getNicheIcon(item.name)} {item.name}
-                                    </Text>
-                                </TouchableOpacity>
-                            )}
-                        />
-                    </View>
+                    <Text style={styles.brandName}>NicheStream</Text>
                     <View style={styles.headerBadge}>
                         <Text style={styles.headerBadgeText}>{videos.length} videos</Text>
                     </View>
@@ -225,6 +126,42 @@ export default function FeedScreen({ onVideoPress }: FeedScreenProps) {
                         onChangeText={setSearchQuery}
                     />
                 </View>
+            </View>
+
+            {/* Sticky Niche Selector */}
+            <NicheSelector
+                niches={niches}
+                selectedNicheId={selectedNicheId}
+                onSelectNiche={setSelectedNicheId}
+            />
+
+            {/* Platform filter chips */}
+            <View style={styles.filtersWrapper}>
+                <FlatList
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                    data={PLATFORM_FILTERS}
+                    keyExtractor={(item) => item.key}
+                    contentContainerStyle={styles.filterContainer}
+                    renderItem={({ item }) => (
+                        <TouchableOpacity
+                            style={[
+                                styles.filterChip,
+                                activePlatform === item.key && styles.filterChipActive,
+                            ]}
+                            onPress={() => setActivePlatform(item.key)}
+                        >
+                            <Text
+                                style={[
+                                    styles.filterChipText,
+                                    activePlatform === item.key && styles.filterChipTextActive,
+                                ]}
+                            >
+                                {item.label}
+                            </Text>
+                        </TouchableOpacity>
+                    )}
+                />
             </View>
 
             {/* Platform filter chips */}
@@ -362,9 +299,12 @@ const styles = StyleSheet.create({
         color: '#f0f0f0',
         fontSize: 14,
     },
+    filtersWrapper: {
+        paddingVertical: 8,
+    },
     filterContainer: {
         paddingHorizontal: 12,
-        paddingBottom: 12,
+        paddingBottom: 0,
         gap: 8,
     },
     filterChip: {
